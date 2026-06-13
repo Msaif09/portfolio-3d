@@ -185,7 +185,7 @@ export default function AboutMe() {
                                 </h3>
                                 <p className="text-lg text-gray-300 leading-relaxed mb-6">
                                     Passionate Android developer with <strong className="text-white">2.5+ years</strong> of experience crafting high-quality mobile applications.
-                                    Currently working full-time at <a href="https://sgemplusglobal.com/" target="_blank" rel="noopener noreferrer" className="text-[#39FF14] font-bold hover:text-[#3DDC84] transition-colors hover:underline">SGEmplus Global</a> and part-time at <a href="https://amvikagroup.com/" target="_blank" rel="noopener noreferrer" className="text-[#39FF14] font-bold hover:text-[#3DDC84] transition-colors hover:underline">Amvika Group</a>.
+                                    Currently working full-time at <a href="https://sgemplusglobal.com/" target="_blank" rel="noopener noreferrer" className="text-[#39FF14] font-bold hover:text-[#3DDC84] transition-colors hover:underline">SGEmplus Global</a>.
                                 </p>
                                 <p className="text-lg text-gray-300 leading-relaxed">
                                     Delivered <strong className="text-white">15+ projects</strong> and worked on <strong className="text-white">30+ Android apps</strong> through freelancing,
@@ -198,7 +198,7 @@ export default function AboutMe() {
 
                 {/* 3. Current Roles */}
                 <div 
-                className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 animate-up tilt-card">
+                className="grid grid-cols-1 max-w-2xl mx-auto gap-8 lg:gap-12 animate-up tilt-card w-full">
                     <TiltCard>
                         <div className="flex flex-col items-center text-center h-full justify-center">
                             <div className="w-16 h-16 rounded-2xl bg-[#3DDC84]/10 flex items-center justify-center mb-6 border border-[#3DDC84]/20">
@@ -207,17 +207,6 @@ export default function AboutMe() {
                             <h3 className="text-2xl font-bold text-white mb-2">Full-time Developer</h3>
                             <a href="https://sgemplusglobal.com/" target="_blank" rel="noopener noreferrer" className="text-[#3DDC84] font-semibold text-lg mb-4 block hover:text-[#39FF14] transition-colors duration-300">SGEmplus Global ↗</a>
                             <p className="text-gray-400">Building scalable enterprise Android applications with modern architecture patterns and clean code.</p>
-                        </div>
-                    </TiltCard>
-
-                    <TiltCard>
-                        <div className="flex flex-col items-center text-center h-full justify-center">
-                            <div className="w-16 h-16 rounded-2xl bg-[#39FF14]/10 flex items-center justify-center mb-6 border border-[#39FF14]/20">
-                                <Code className="w-8 h-8 text-[#39FF14]" />
-                            </div>
-                            <h3 className="text-2xl font-bold text-white mb-2">Part-time Developer</h3>
-                            <a href="https://amvikagroup.com/" target="_blank" rel="noopener noreferrer" className="text-[#39FF14] font-semibold text-lg mb-4 block hover:text-[#3DDC84] transition-colors duration-300">Amvika Group ↗</a>
-                            <p className="text-gray-400">Developing innovative mobile solutions, contributing to diverse projects, and solving complex problems.</p>
                         </div>
                     </TiltCard>
                 </div>
