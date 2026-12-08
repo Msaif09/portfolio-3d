@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ExternalLink, Smartphone, Star, ArrowUpRight } from "lucide-react";
+import { Smartphone, Star, ArrowUpRight, Github } from "lucide-react";
 import { Project } from "@/data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -139,7 +139,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className="relative w-full h-auto"
+        className="relative w-full h-full"
         style={{
           perspective: "1000px",
           transformStyle: "preserve-3d",
@@ -226,17 +226,33 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
                   ))}
                 </div>
 
-                {/* Action Button - Android Green Gradient */}
-                <a
-                  href={project.playStoreUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="action-button group">
+                {/* Action Buttons - Android Green Gradient */}
+                <div className="flex flex-wrap gap-3">
+                  {project.playStoreUrl && (
+                    <a
+                      href={project.playStoreUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="action-button group">
 
-                  <Smartphone className="w-4 h-4" />
-                  <span>View on Play Store</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                </a>
+                      <Smartphone className="w-4 h-4" />
+                      <span>View on Play Store</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </a>
+                  )}
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="action-button group">
+
+                      <Github className="w-4 h-4" />
+                      <span>View on GitHub</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -247,6 +263,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
         .project-card-container {
           position: relative;
           width: 100%;
+          height: 100%;
           min-height: 480px;
           border-radius: 24px;
           overflow: hidden;

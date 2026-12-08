@@ -184,11 +184,11 @@ export default function AboutMe() {
                                     Hello, I'm <span className="text-[#3DDC84]">Mohammad Saif</span>
                                 </h3>
                                 <p className="text-lg text-gray-300 leading-relaxed mb-6">
-                                    Passionate Android developer with <strong className="text-white">2.5+ years</strong> of experience crafting high-quality mobile applications.
+                                    Passionate Android developer with <strong className="text-white">1+ year</strong> of production experience crafting high-quality mobile applications.
                                     Currently working full-time at <a href="https://sgemplusglobal.com/" target="_blank" rel="noopener noreferrer" className="text-[#39FF14] font-bold hover:text-[#3DDC84] transition-colors hover:underline">SGEmplus Global</a>.
                                 </p>
                                 <p className="text-lg text-gray-300 leading-relaxed">
-                                    Delivered <strong className="text-white">15+ projects</strong> and worked on <strong className="text-white">30+ Android apps</strong> through freelancing,
+                                    Shipped <strong className="text-white">3 live Play Store apps</strong> with <strong className="text-white">15K+ combined downloads</strong>,
                                     specializing in Kotlin, Jetpack Compose, and modern Android architecture.
                                 </p>
                             </div>
@@ -216,22 +216,22 @@ export default function AboutMe() {
                     <TiltCard>
                         <div className="flex flex-col items-center justify-center py-4">
                             <Award className="w-10 h-10 text-[#3DDC84] mb-4" />
-                            <div className="text-5xl md:text-6xl font-black bg-gradient-to-br from-[#3DDC84] to-[#39FF14] bg-clip-text text-transparent mb-2">2.5+</div>
-                            <div className="text-sm uppercase tracking-widest text-gray-400 font-semibold">Years Experience</div>
+                            <div className="text-5xl md:text-6xl font-black bg-gradient-to-br from-[#3DDC84] to-[#39FF14] bg-clip-text text-transparent mb-2">1+</div>
+                            <div className="text-sm uppercase tracking-widest text-gray-400 font-semibold">Year Production Experience</div>
                         </div>
                     </TiltCard>
                     <TiltCard>
                         <div className="flex flex-col items-center justify-center py-4">
                             <Award className="w-10 h-10 text-[#39FF14] mb-4" />
-                            <div className="text-5xl md:text-6xl font-black bg-gradient-to-br from-[#39FF14] to-[#22c55e] bg-clip-text text-transparent mb-2">15+</div>
-                            <div className="text-sm uppercase tracking-widest text-gray-400 font-semibold">Projects Delivered</div>
+                            <div className="text-5xl md:text-6xl font-black bg-gradient-to-br from-[#39FF14] to-[#22c55e] bg-clip-text text-transparent mb-2">3</div>
+                            <div className="text-sm uppercase tracking-widest text-gray-400 font-semibold">Live Play Store Apps</div>
                         </div>
                     </TiltCard>
                     <TiltCard>
                         <div className="flex flex-col items-center justify-center py-4">
                             <Award className="w-10 h-10 text-[#10b981] mb-4" />
-                            <div className="text-5xl md:text-6xl font-black bg-gradient-to-br from-[#10b981] to-[#3DDC84] bg-clip-text text-transparent mb-2">30+</div>
-                            <div className="text-sm uppercase tracking-widest text-gray-400 font-semibold">Apps Developed</div>
+                            <div className="text-5xl md:text-6xl font-black bg-gradient-to-br from-[#10b981] to-[#3DDC84] bg-clip-text text-transparent mb-2">15K+</div>
+                            <div className="text-sm uppercase tracking-widest text-gray-400 font-semibold">Combined Downloads</div>
                         </div>
                     </TiltCard>
                 </div>

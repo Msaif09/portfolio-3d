@@ -13,7 +13,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Mohammad Saif - Android Developer Portfolio",
   description: "Mohammad Saif, Full Stack Mobile Developer specializing in Android. Building the future of mobile apps with Kotlin, Java, and Android Studio.",
-  keywords: ["Android Developer", "Mobile App Developer", "Kotlin", "Java", "Flutter", "Full Stack Developer"],
+  keywords: ["Android Developer", "Mobile App Developer", "Kotlin", "Java"],
   authors: [{ name: "Mohammad Saif" }],
   openGraph: {
     title: "Mohammad Saif - Android Developer",
