@@ -9,30 +9,20 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Scene() {
     const containerRef = useRef<HTMLDivElement>(null);
-    const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-    const sceneRef = useRef<THREE.Scene | null>(null);
-    const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-    const particlesRef = useRef<THREE.Points | null>(null);
-    const meshesRef = useRef<THREE.Mesh[]>([]);
 
     useEffect(() => {
-        if (!containerRef.current) return;
+        const container = containerRef.current;
+        if (!container) return;
 
-        // Scene setup
         const scene = new THREE.Scene();
-        sceneRef.current = scene;
-
-        // Camera setup
         const camera = new THREE.PerspectiveCamera(
-            75,
+            65,
             window.innerWidth / window.innerHeight,
             0.1,
             1000
         );
-        camera.position.z = 5;
-        cameraRef.current = camera;
+        camera.position.z = 6;
 
-        // Renderer setup
         const renderer = new THREE.WebGLRenderer({
             alpha: true,
             antialias: true,
@@ -40,182 +30,134 @@ export default function Scene() {
         });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        containerRef.current.appendChild(renderer.domElement);
-        rendererRef.current = renderer;
+        container.appendChild(renderer.domElement);
 
-        // Create particle system
-        const particleCount = 2000;
+        // Subtle indigo / cyan / slate starfield
+        const particleCount = 1200;
         const positions = new Float32Array(particleCount * 3);
         const colors = new Float32Array(particleCount * 3);
 
-        for (let i = 0; i < particleCount * 3; i += 3) {
-            positions[i] = (Math.random() - 0.5) * 20;
-            positions[i + 1] = (Math.random() - 0.5) * 20;
-            positions[i + 2] = (Math.random() - 0.5) * 20;
+        const palette = [
+            new THREE.Color("#6366F1"), // Indigo
+            new THREE.Color("#22D3EE"), // Cyan
+            new THREE.Color("#818CF8"), // Soft indigo
+            new THREE.Color("#94A3B8"), // Slate
+        ];
 
-            // Android green color variations
-            const greenShade = Math.random();
-            colors[i] = 0.24 + greenShade * 0.2; // R
-            colors[i + 1] = 0.86 + greenShade * 0.1; // G
-            colors[i + 2] = 0.52 + greenShade * 0.1; // B
+        for (let i = 0; i < particleCount; i++) {
+            const idx = i * 3;
+            positions[idx] = (Math.random() - 0.5) * 24;
+            positions[idx + 1] = (Math.random() - 0.5) * 24;
+            positions[idx + 2] = (Math.random() - 0.5) * 18;
+
+            const c = palette[i % palette.length];
+            colors[idx] = c.r;
+            colors[idx + 1] = c.g;
+            colors[idx + 2] = c.b;
         }
 
         const particleGeometry = new THREE.BufferGeometry();
-        particleGeometry.setAttribute(
-            "position",
-            new THREE.BufferAttribute(positions, 3)
-        );
-        particleGeometry.setAttribute(
-            "color",
-            new THREE.BufferAttribute(colors, 3)
-        );
+        particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        particleGeometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
         const particleMaterial = new THREE.PointsMaterial({
-            size: 0.05,
+            size: 0.035,
             vertexColors: true,
             transparent: true,
-            opacity: 0.8,
+            opacity: 0.5,
             blending: THREE.AdditiveBlending,
+            depthWrite: false,
         });
 
         const particles = new THREE.Points(particleGeometry, particleMaterial);
         scene.add(particles);
-        particlesRef.current = particles;
 
-        // Create floating 3D shapes
+        // Minimalist architectural wireframes in background
         const geometries = [
-            new THREE.TorusGeometry(0.5, 0.2, 16, 100),
-            new THREE.OctahedronGeometry(0.4),
-            new THREE.IcosahedronGeometry(0.4),
-            new THREE.TetrahedronGeometry(0.5),
+            new THREE.IcosahedronGeometry(1.15, 1),
+            new THREE.OctahedronGeometry(0.85, 0),
+            new THREE.TorusKnotGeometry(0.65, 0.16, 96, 16),
         ];
 
-        const material = new THREE.MeshPhongMaterial({
-            color: 0x3ddc84,
-            emissive: 0x39ff14,
-            emissiveIntensity: 0.2,
-            transparent: true,
-            opacity: 0.3,
-            wireframe: true,
-        });
+        const wireColors = [0x6366f1, 0x22d3ee, 0xa855f7];
+        const meshes: THREE.Mesh[] = [];
+        const materials: THREE.MeshBasicMaterial[] = [];
 
-        for (let i = 0; i < 6; i++) {
-            const geometry = geometries[Math.floor(Math.random() * geometries.length)];
-            const mesh = new THREE.Mesh(geometry, material.clone());
-            
-            mesh.position.x = (Math.random() - 0.5) * 10;
-            mesh.position.y = (Math.random() - 0.5) * 10;
-            mesh.position.z = (Math.random() - 0.5) * 5;
-            
-            mesh.rotation.x = Math.random() * Math.PI;
-            mesh.rotation.y = Math.random() * Math.PI;
+        const placements = [
+            { x: -4.2, y: 2.0, z: -2.2 },
+            { x: 4.5, y: -1.6, z: -2.8 },
+            { x: 0.4, y: -3.2, z: -4.0 },
+        ];
 
+        placements.forEach((pos, idx) => {
+            const mat = new THREE.MeshBasicMaterial({
+                color: wireColors[idx % wireColors.length],
+                transparent: true,
+                opacity: 0.11,
+                wireframe: true,
+            });
+            materials.push(mat);
+
+            const mesh = new THREE.Mesh(geometries[idx], mat);
+            mesh.position.set(pos.x, pos.y, pos.z);
             scene.add(mesh);
-            meshesRef.current.push(mesh);
+            meshes.push(mesh);
 
-            // GSAP animation for each mesh
             gsap.to(mesh.rotation, {
-                x: mesh.rotation.x + Math.PI * 2,
-                y: mesh.rotation.y + Math.PI * 2,
-                duration: 20 + Math.random() * 10,
+                x: Math.PI * 2,
+                y: Math.PI * 2,
+                duration: 38 + idx * 8,
                 repeat: -1,
                 ease: "none",
             });
 
             gsap.to(mesh.position, {
-                y: mesh.position.y + (Math.random() - 0.5) * 3,
-                duration: 8 + Math.random() * 4,
+                y: pos.y + (idx % 2 === 0 ? 0.55 : -0.55),
+                duration: 7 + idx * 2,
                 repeat: -1,
                 yoyo: true,
                 ease: "sine.inOut",
             });
-        }
+        });
 
-        // Lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-        scene.add(ambientLight);
-
-        const pointLight1 = new THREE.PointLight(0x3ddc84, 1, 100);
-        pointLight1.position.set(5, 5, 5);
-        scene.add(pointLight1);
-
-        const pointLight2 = new THREE.PointLight(0x39ff14, 0.8, 100);
-        pointLight2.position.set(-5, -5, 5);
-        scene.add(pointLight2);
-
-        // Mouse movement effect
-        const mouse = { x: 0, y: 0 };
+        // Smooth pointer parallax
         const handleMouseMove = (event: MouseEvent) => {
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            const nx = (event.clientX / window.innerWidth) * 2 - 1;
+            const ny = -(event.clientY / window.innerHeight) * 2 + 1;
 
             gsap.to(camera.position, {
-                x: mouse.x * 0.5,
-                y: mouse.y * 0.5,
-                duration: 2,
-                ease: "power2.out",
-            });
-
-            gsap.to(camera.rotation, {
-                y: mouse.x * 0.05,
-                x: mouse.y * 0.05,
-                duration: 2,
+                x: nx * 0.35,
+                y: ny * 0.35,
+                duration: 1.8,
                 ease: "power2.out",
             });
         };
 
-        window.addEventListener("mousemove", handleMouseMove);
+        window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-        // Scroll-based animations
-        ScrollTrigger.create({
+        // Gentle scroll-linked depth
+        const scrollTrigger = ScrollTrigger.create({
             trigger: "body",
             start: "top top",
             end: "bottom bottom",
-            scrub: 1,
+            scrub: 1.2,
             onUpdate: (self) => {
                 const progress = self.progress;
-                
-                // Rotate particles based on scroll
-                if (particles) {
-                    particles.rotation.y = progress * Math.PI * 2;
-                    particles.rotation.x = progress * Math.PI;
-                }
-
-                // Move camera on scroll
-                camera.position.z = 5 + progress * 3;
-
-                // Animate meshes based on scroll
-                meshesRef.current.forEach((mesh, i) => {
-                    mesh.position.z = Math.sin(progress * Math.PI * 2 + i) * 2;
-                    (mesh.material as THREE.MeshPhongMaterial).opacity = 0.2 + Math.sin(progress * Math.PI * 4) * 0.2;
-                });
+                particles.rotation.y = progress * Math.PI * 0.75;
+                particles.rotation.x = progress * Math.PI * 0.25;
+                camera.position.z = 6 + progress * 2.2;
             },
         });
 
-        // Animation loop
-        let animationId: number;
+        let animationId = 0;
         const animate = () => {
             animationId = requestAnimationFrame(animate);
-
-            // Rotate particles slowly
-            if (particles) {
-                particles.rotation.y += 0.0005;
-            }
-
-            // Pulse effect on point lights
-            const time = Date.now() * 0.001;
-            pointLight1.intensity = 1 + Math.sin(time) * 0.3;
-            pointLight2.intensity = 0.8 + Math.cos(time * 1.5) * 0.3;
-
+            particles.rotation.y += 0.00035;
             renderer.render(scene, camera);
         };
-
         animate();
 
-        // Handle resize
         const handleResize = () => {
-            if (!camera || !renderer) return;
-            
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
@@ -224,36 +166,29 @@ export default function Scene() {
 
         window.addEventListener("resize", handleResize);
 
-        // Cleanup
         return () => {
+            scrollTrigger.kill();
             window.removeEventListener("mousemove", handleMouseMove);
             window.removeEventListener("resize", handleResize);
             cancelAnimationFrame(animationId);
-            
-            if (containerRef.current && renderer.domElement) {
-                containerRef.current.removeChild(renderer.domElement);
+
+            if (renderer.domElement.parentNode === container) {
+                container.removeChild(renderer.domElement);
             }
-            
+
             renderer.dispose();
             particleGeometry.dispose();
             particleMaterial.dispose();
-            geometries.forEach(g => g.dispose());
-            material.dispose();
+            geometries.forEach((g) => g.dispose());
+            materials.forEach((m) => m.dispose());
         };
     }, []);
 
     return (
         <div
             ref={containerRef}
-            style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                zIndex: 0,
-                pointerEvents: "none",
-            }}
+            aria-hidden="true"
+            className="fixed inset-0 z-0 pointer-events-none opacity-90"
         />
     );
 }

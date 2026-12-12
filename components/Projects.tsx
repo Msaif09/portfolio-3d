@@ -1,79 +1,150 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ProjectCard from "./ProjectCard";
-import { projects } from "@/data/projects";
+import { ProjectCategory, projects } from "@/data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
 
+type FilterOption = "all" | ProjectCategory;
+
+const filters: { id: FilterOption; label: string; count: number }[] = [
+    { id: "all", label: "All Work", count: projects.length },
+    {
+        id: "play-store",
+        label: "Play Store Apps",
+        count: projects.filter((p) => p.category === "play-store").length,
+    },
+    {
+        id: "open-source",
+        label: "Open Source",
+        count: projects.filter((p) => p.category === "open-source").length,
+    },
+];
+
 export default function Projects() {
     const sectionRef = useRef<HTMLElement>(null);
-    const titleRef = useRef<HTMLHeadingElement>(null);
+    const [activeFilter, setActiveFilter] = useState<FilterOption>("all");
+
+    const filteredProjects =
+        activeFilter === "all"
+            ? projects
+            : projects.filter((project) => project.category === activeFilter);
 
     useEffect(() => {
-        // Epic title animation with 3D entrance
-        gsap.fromTo(
-            titleRef.current,
-            {
-                rotateX: -90,
-                y: 100,
-                opacity: 0,
-                scale: 0.5,
-            },
-            {
-                rotateX: 0,
-                y: 0,
-                opacity: 1,
-                scale: 1,
-                duration: 1.5,
-                ease: "power4.out",
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 80%",
-                    toggleActions: "play none none none",
-                },
-            }
-        );
+        const ctx = gsap.context(() => {
+            gsap.fromTo(
+                ".projects-header",
+                { y: 28, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.75,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: "top 82%",
+                        once: true,
+                    },
+                }
+            );
+        }, sectionRef);
+
+        return () => ctx.revert();
     }, []);
+
+    useEffect(() => {
+        const ctx = gsap.context(() => {
+            gsap.fromTo(
+                ".project-card-animate",
+                { y: 24, opacity: 0, scale: 0.98 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.55,
+                    stagger: 0.08,
+                    ease: "power3.out",
+                    clearProps: "transform",
+                }
+            );
+        }, sectionRef);
+
+        return () => ctx.revert();
+    }, [activeFilter]);
 
     return (
         <section
             id="projects"
             ref={sectionRef}
-            className="min-h-screen py-16 sm:py-20 md:py-24 lg:py-32 px-4 sm:px-6 md:px-8 lg:px-12 relative perspective-1500"
+            className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8"
         >
-            <div className="max-w-7xl mx-auto">
-                <h2
-                    ref={titleRef}
-                    className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black mb-12 sm:mb-16 md:mb-20 lg:mb-24 text-center tracking-tight preserve-3d"
-                    style={{
-                        background: "linear-gradient(135deg, #3DDC84 0%, #39FF14 100%)",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                        backgroundClip: "text",
-                        transformStyle: "preserve-3d",
-                        paddingBottom: "25px"
-                    }}
-                >
-                    Featured Projects
-                </h2>
+            <div className="mx-auto max-w-6xl">
+                {/* Header & Filter Bar */}
+                <div className="projects-header mb-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div>
+                        <span className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-400 block mb-3">
+                            02 / Selected Work
+                        </span>
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-50">
+                            Featured <span className="text-gradient-accent">Projects</span>
+                        </h2>
+                        <p className="text-sm sm:text-base text-slate-400 mt-3 max-w-xl">
+                            Production Google Play Store releases and open-source Android engineering repositories.
+                        </p>
+                    </div>
 
-                {/* Grid with responsive spacing and equal heights */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 preserve-3d ">
-                    {projects.map((project, index) => (
-                        <ProjectCard key={project.id} project={project} index={index} />
+                    {/* Interactive Filter Pills */}
+                    <div
+                        role="tablist"
+                        aria-label="Filter projects"
+                        className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/[0.08] bg-[#0C0F17]/90 p-1.5 backdrop-blur-md self-start"
+                    >
+                        {filters.map((filter) => {
+                            const isActive = activeFilter === filter.id;
+                            return (
+                                <button
+                                    key={filter.id}
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    type="button"
+                                    onClick={() => setActiveFilter(filter.id)}
+                                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer ${
+                                        isActive
+                                            ? "bg-gradient-to-r from-indigo-500/25 to-cyan-500/20 text-white border border-indigo-400/35 shadow-[0_0_20px_rgba(99,102,241,0.2)]"
+                                            : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
+                                    }`}
+                                >
+                                    <span>{filter.label}</span>
+                                    <span
+                                        className={`font-mono text-[11px] px-1.5 py-0.5 rounded-md ${
+                                            isActive
+                                                ? "bg-indigo-400/20 text-indigo-200"
+                                                : "bg-white/[0.05] text-slate-500"
+                                        }`}
+                                    >
+                                        {filter.count}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* Balanced Bento Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredProjects.map((project) => (
+                        <ProjectCard
+                            key={project.id}
+                            project={project}
+                            spanWide={activeFilter === "all" && Boolean(project.featured)}
+                        />
                     ))}
                 </div>
             </div>
-            <style jsx>
-                {`
-                .project-card{
-                
-                }
-                `}
-            </style>
         </section>
     );
 }

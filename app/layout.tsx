@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
-import PageLoader from "@/components/PageLoader";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -11,13 +9,15 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Mohammad Saif - Android Developer Portfolio",
-  description: "Mohammad Saif, Full Stack Mobile Developer specializing in Android. Building the future of mobile apps with Kotlin, Java, and Android Studio.",
+  title: "Mohammad Saif — Android Engineer Portfolio",
+  description:
+    "Mohammad Saif, Android Engineer crafting resilient mobile applications with Kotlin, Jetpack Compose, Clean Architecture, and modern concurrency.",
   keywords: ["Android Developer", "Mobile App Developer", "Kotlin", "Java"],
   authors: [{ name: "Mohammad Saif" }],
   openGraph: {
-    title: "Mohammad Saif - Android Developer",
-    description: "Full Stack Mobile Developer | Building the Future of Android",
+    title: "Mohammad Saif — Android Engineer",
+    description:
+      "Android Engineer | Building resilient mobile apps with Kotlin, Jetpack Compose & Clean Architecture",
     type: "website",
   },
 };
@@ -29,9 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="antialiased">
-         <PageLoader />
-         <SmoothScroll />
+      <body className="antialiased bg-[#06070B] text-[#F4F6FB] selection:bg-indigo-500/35">
         {children}
       </body>
     </html>

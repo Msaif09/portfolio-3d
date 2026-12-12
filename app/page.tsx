@@ -1,58 +1,42 @@
 "use client";
 
 import Scene from "@/components/Scene";
+import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import AboutMe from "@/components/AboutMe";
 import Projects from "@/components/Projects";
 import About from "@/components/About";
-import AboutMe from "@/components/AboutMe";
-import ParallaxWrapper from "@/components/ParallaxWrapper";
-import LoadingScreen from "@/components/LoadingScreen";
 
 export default function Home() {
   return (
-    <>
-      <LoadingScreen />
-      <main className="relative overflow-hidden">
-        {/* Enhanced 3D Background Scene */}
-        <Scene />
+    <div className="relative min-h-screen bg-[#06070B] text-[#F4F6FB]">
+      {/* Subtle 3D Atmospheric Canvas + Architectural Grid */}
+      <Scene />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[1] bg-grid-pattern opacity-45 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"
+      />
 
-        {/* Content Sections with Parallax */}
-        <div className="relative z-10">
-          <Hero />
+      {/* Sticky Glass Navigation */}
+      <Navbar />
 
-          <div className="section-spacer"></div>
-
-          <ParallaxWrapper speed={0.3}>
-            <AboutMe />
-          </ParallaxWrapper>
-
-          <div className="section-spacer"></div>
-
-          <ParallaxWrapper speed={0.5}>
-            <Projects />
-          </ParallaxWrapper>
-
-          <div className="section-spacer"></div>
-
-          <ParallaxWrapper speed={0.3}>
-            <About />
-          </ParallaxWrapper>
-        </div>
-
-        {/* Footer */}
-        <footer className="relative z-10 py-8 text-center text-gray-400 text-sm footer">
-          <p>© 2026 Mohammad Saif.</p>
-        </footer>
+      {/* Main Content */}
+      <main className="relative z-10">
+        <Hero />
+        <AboutMe />
+        <Projects />
+        <About />
       </main>
 
-      <style jsx>{`
-        .section-spacer {
-          height: 100px;
-        }
-        .footer{
-        margin-bottom:20px;
-        }
-      `}</style>
-    </>
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-white/[0.06] py-8 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <p>Made with ❤️ by Mohammad Saif</p>
+          <p className="font-mono text-[11px] text-slate-600">
+            Android Engineer · Kotlin · Jetpack Compose
+          </p>
+        </div>
+      </footer>
+    </div>
   );
 }

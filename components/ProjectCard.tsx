@@ -1,495 +1,148 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Smartphone, Star, ArrowUpRight, Github } from "lucide-react";
-import { Project } from "@/data/projects";
-
-gsap.registerPlugin(ScrollTrigger);
+import {
+    ArrowUpRight,
+    BookOpen,
+    Github,
+    GraduationCap,
+    Landmark,
+    MoonStar,
+    ShieldCheck,
+    Smartphone,
+    Sparkles,
+} from "lucide-react";
+import { Project, ProjectIconKey } from "@/data/projects";
 
 interface ProjectCardProps {
-  project: Project;
-  index: number;
+    project: Project;
+    spanWide?: boolean;
 }
 
-export default function ProjectCard({ project, index }: ProjectCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-  const borderRef = useRef<HTMLDivElement>(null);
+const iconMap: Record<ProjectIconKey, typeof BookOpen> = {
+    book: BookOpen,
+    graduation: GraduationCap,
+    moon: MoonStar,
+    landmark: Landmark,
+    shield: ShieldCheck,
+};
 
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
+const iconColorMap: Record<ProjectIconKey, string> = {
+    book: "from-indigo-500/25 to-cyan-500/15 border-indigo-400/30 text-indigo-300",
+    graduation: "from-cyan-500/25 to-sky-500/15 border-cyan-400/30 text-cyan-300",
+    moon: "from-violet-500/25 to-indigo-500/15 border-violet-400/30 text-violet-300",
+    landmark: "from-sky-500/25 to-indigo-500/15 border-sky-400/30 text-sky-300",
+    shield: "from-amber-500/25 to-orange-500/10 border-amber-400/30 text-amber-300",
+};
 
-    // Smooth 3D Scroll Reveal Animation
-    gsap.fromTo(
-      card,
-      {
-        opacity: 0,
-        rotateX: 45,
-        rotateY: -15,
-        z: -200,
-        scale: 0.8,
-      },
-      {
-        opacity: 1,
-        rotateX: 0,
-        rotateY: 0,
-        z: 0,
-        scale: 1,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: card,
-          start: "top 95%",
-          end: "top 40%",
-          scrub: 1.2,
-          toggleActions: "play none none reverse",
-        },
-      }
-    );
-  }, []);
+export default function ProjectCard({ project, spanWide = false }: ProjectCardProps) {
+    const Icon = iconMap[project.iconKey];
+    const iconStyles = iconColorMap[project.iconKey];
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const card = cardRef.current;
-    const content = contentRef.current;
-    const glow = glowRef.current;
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+        e.currentTarget.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+    };
 
-    if (!card || !content || !glow) return;
+    return (
+        <article
+            onMouseMove={handleMouseMove}
+            className={`project-card-animate bento-card group p-6 sm:p-8 flex flex-col justify-between hover:-translate-y-1.5 ${
+                spanWide ? "lg:col-span-2" : "lg:col-span-1"
+            }`}
+        >
+            <div className="relative z-10">
+                {/* Top Row: Icon + Status Badge */}
+                <div className="flex items-start justify-between gap-4 mb-6">
+                    <div
+                        className={`flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br border transition-transform duration-300 group-hover:scale-105 ${iconStyles}`}
+                    >
+                        <Icon className="w-6 h-6" />
+                    </div>
 
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    // Calculate rotation (clamped for smoothness)
-    const rotateX = (centerY - y) / 25;
-    const rotateY = (x - centerX) / 25;
-
-    // Move the glow effect to follow cursor
-    gsap.to(glow, {
-      x: x,
-      y: y,
-      duration: 0.1,
-      ease: "none",
-    });
-
-    // Tilt the card
-    gsap.to(card, {
-      rotateX: rotateX,
-      rotateY: rotateY,
-      duration: 0.4,
-      ease: "power2.out",
-      transformPerspective: 1000,
-      transformStyle: "preserve-3d",
-    });
-
-    // Separate content layers for parallax depth
-    gsap.to(content, {
-      x: (x - centerX) / 40,
-      y: (y - centerY) / 40,
-      duration: 0.4,
-      ease: "power2.out",
-    });
-  };
-
-  const handleMouseEnter = () => {
-    // Reveal border glow
-    gsap.to(borderRef.current, { opacity: 1, duration: 0.3 });
-
-    // Lift card slightly
-    gsap.to(cardRef.current, {
-      z: 20,
-      scale: 1.02,
-      duration: 0.4,
-      ease: "back.out(1.7)",
-    });
-  };
-
-  const handleMouseLeave = () => {
-    // Reset all animations
-    gsap.to(cardRef.current, {
-      rotateX: 0,
-      rotateY: 0,
-      z: 0,
-      scale: 1,
-      duration: 0.6,
-      ease: "power3.out",
-    });
-
-    gsap.to(contentRef.current, {
-      x: 0,
-      y: 0,
-      duration: 0.6,
-      ease: "power3.out",
-    });
-
-    gsap.to(borderRef.current, {
-      opacity: 0,
-      duration: 0.3,
-    });
-  };
-
-  return (
-    <>
-      <div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className="relative w-full h-full"
-        style={{
-          perspective: "1000px",
-          transformStyle: "preserve-3d",
-        }}
-      >
-        {/* Main Card Container with Android Glass Theme */}
-        <div className="project-card-container">
-          {/* Animated Glow Gradient Follower - Android Green */}
-          <div
-            ref={glowRef}
-            className="glow-orb"
-            style={{
-              position: "absolute",
-              width: "400px",
-              height: "400px",
-              background:
-                "radial-gradient(circle, rgba(61,220,151,0.4) 0%, rgba(61,220,151,0.2) 25%, transparent 70%)",
-              borderRadius: "50%",
-              pointerEvents: "none",
-              transform: "translate(-50%, -50%)",
-              filter: "blur(60px)",
-              zIndex: 0,
-            }}
-          />
-
-          {/* Neon Border Highlight - Brighter Android Green */}
-          <div
-            ref={borderRef}
-            className="neon-border"
-            style={{
-              position: "absolute",
-              inset: 0,
-              borderRadius: "24px",
-              padding: "2px",
-              background:
-                "linear-gradient(135deg, rgba(61,220,151,0.6), rgba(52,211,153,0.4), rgba(16,185,129,0.6))",
-              WebkitMask:
-                "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-              WebkitMaskComposite: "xor",
-              maskComposite: "exclude",
-              opacity: 0,
-              pointerEvents: "none",
-              filter: "drop-shadow(0 0 20px rgba(61,220,151,0.5))",
-            }}
-          />
-
-          {/* Glass Card Body */}
-          <div className="glass-card">
-            {/* Content Container */}
-            <div ref={contentRef} className="card-content">
-              {/* Header: Icon & Title */}
-              <div className="card-header">
-                {/* Icon Box */}
-                <div className="icon-container">
-                  <div className="icon-wrapper">{project.appIcon}</div>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                        {project.featured && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-[11px] font-semibold text-indigo-200">
+                                <Sparkles className="w-3 h-3 text-cyan-300" />
+                                Featured
+                            </span>
+                        )}
+                        <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${
+                                project.category === "play-store"
+                                    ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300"
+                                    : "border-slate-400/20 bg-white/[0.04] text-slate-300"
+                            }`}
+                        >
+                            {project.category === "play-store" ? (
+                                <>
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                                    Live on Play Store
+                                </>
+                            ) : (
+                                <>
+                                    <Github className="w-3 h-3" />
+                                    Open Source
+                                </>
+                            )}
+                        </span>
+                    </div>
                 </div>
-
-                {/* Featured Star */}
-                {project.id === "sada-e-qalam" && (
-                  <div className="featured-badge">
-                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                    <span className="badge-text">Featured</span>
-                  </div>
-                )}
 
                 {/* Title & Role */}
-                <div className="title-section">
-                  <h3 className="project-title">{project.title}</h3>
-                  <p className="project-role">{project.role}</p>
-                </div>
-              </div>
-
-              {/* Description */}
-              <p className="project-description">{project.description}</p>
-
-              {/* Footer: Tech & Action */}
-              <div className="card-footer">
-                {/* Tech Stack Bubbles */}
-                <div className="tech-stack">
-                  {project.techStack.map((tech) => (
-                    <span key={tech} className="tech-badge">
-                      {tech}
-                    </span>
-                  ))}
+                <div className="mb-3">
+                    <h3 className="text-2xl font-bold tracking-tight text-white group-hover:text-indigo-200 transition-colors">
+                        {project.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm font-medium text-cyan-300/90 mt-1">{project.role}</p>
                 </div>
 
-                {/* Action Buttons - Android Green Gradient */}
-                <div className="flex flex-wrap gap-3">
-                  {project.playStoreUrl && (
-                    <a
-                      href={project.playStoreUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="action-button group">
-
-                      <Smartphone className="w-4 h-4" />
-                      <span>View on Play Store</span>
-                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                    </a>
-                  )}
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="action-button group">
-
-                      <Github className="w-4 h-4" />
-                      <span>View on GitHub</span>
-                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                    </a>
-                  )}
-                </div>
-              </div>
+                {/* Description */}
+                <p className="text-sm sm:text-base text-slate-400 leading-relaxed mb-6">
+                    {project.description}
+                </p>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <style jsx>{`
-        .project-card-container {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          min-height: 480px;
-          border-radius: 24px;
-          overflow: hidden;
-        }
+            {/* Footer: Tech Pills + Action Button */}
+            <div className="relative z-10 mt-auto pt-4 border-t border-white/[0.07] flex flex-col gap-5">
+                <div className="flex flex-wrap gap-2">
+                    {project.techStack.map((tech) => (
+                        <span
+                            key={tech}
+                            className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300 transition-colors group-hover:border-indigo-400/25 group-hover:text-slate-100"
+                        >
+                            {tech}
+                        </span>
+                    ))}
+                </div>
 
-        .glass-card {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          background: linear-gradient(
-            135deg,
-            rgba(16, 185, 129, 0.08) 0%,
-            rgba(5, 150, 105, 0.05) 50%,
-            rgba(4, 120, 87, 0.08) 100%
-          );
-          backdrop-filter: blur(20px) saturate(180%);
-          -webkit-backdrop-filter: blur(20px) saturate(180%);
-          border-radius: 24px;
-          border: 1px solid rgba(61, 220, 151, 0.15);
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2),
-            0 2px 8px rgba(61, 220, 151, 0.1),
-            inset 0 1px 1px rgba(255, 255, 255, 0.1);
-          transition: all 0.3s ease;
-          padding: 32px;
-        }
-
-        .glass-card:hover {
-          border-color: rgba(61, 220, 151, 0.3);
-          box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3),
-            0 4px 16px rgba(61, 220, 151, 0.2),
-            inset 0 1px 1px rgba(255, 255, 255, 0.15);
-        }
-
-        .card-content {
-          display: flex;
-          flex-direction: column;
-          gap: 28px;
-          height: 100%;
-        }
-
-        .card-header {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-        }
-
-        .icon-container {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-        }
-
-        .icon-wrapper {
-          width: 72px;
-          height: 72px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: linear-gradient(
-            135deg,
-            rgba(61, 220, 151, 0.15),
-            rgba(16, 185, 129, 0.1)
-          );
-          backdrop-filter: blur(10px);
-          border-radius: 20px;
-          border: 1px solid rgba(61, 220, 151, 0.2);
-          box-shadow: 0 4px 16px rgba(61, 220, 151, 0.15),
-            inset 0 1px 1px rgba(255, 255, 255, 0.1);
-          transition: all 0.3s ease;
-        }
-
-        .icon-wrapper:hover {
-          transform: translateY(-2px) scale(1.05);
-          box-shadow: 0 8px 24px rgba(61, 220, 151, 0.25);
-        }
-
-        .featured-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 8px 16px;
-          background: linear-gradient(
-            135deg,
-            rgba(251, 191, 36, 0.15),
-            rgba(245, 158, 11, 0.1)
-          );
-          backdrop-filter: blur(10px);
-          border: 1px solid rgba(251, 191, 36, 0.3);
-          border-radius: 12px;
-          width: fit-content;
-        }
-
-        .badge-text {
-          font-size: 14px;
-          font-weight: 600;
-          color: #fbbf24;
-          text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
-        }
-
-        .title-section {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-
-        .project-title {
-          font-size: 28px;
-          font-weight: 700;
-          background: linear-gradient(135deg, #3ddc97 0%, #10b981 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          line-height: 1.3;
-          padding-bottom: 4px;
-        }
-
-        .project-role {
-          font-size: 15px;
-          font-weight: 500;
-          color: rgba(61, 220, 151, 0.8);
-          padding-left: 2px;
-        }
-
-        .project-description {
-          font-size: 16px;
-          line-height: 1.7;
-          color: rgba(255, 255, 255, 0.85);
-          padding: 0 4px;
-          margin: 8px 0;
-        }
-
-        .card-footer {
-          display: flex;
-          flex-direction: column;
-          gap: 24px;
-          margin-top: auto;
-          padding-top: 8px;
-        }
-
-        .tech-stack {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 12px;
-          padding: 0 4px;
-        }
-
-        .tech-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 10px 18px;
-          font-size: 13px;
-          font-weight: 600;
-          color: rgba(61, 220, 151, 0.95);
-          background: linear-gradient(
-            135deg,
-            rgba(61, 220, 151, 0.1),
-            rgba(16, 185, 129, 0.08)
-          );
-          backdrop-filter: blur(8px);
-          border: 1px solid rgba(61, 220, 151, 0.25);
-          border-radius: 10px;
-          transition: all 0.3s ease;
-          box-shadow: 0 2px 8px rgba(61, 220, 151, 0.1);
-        }
-
-        .tech-badge:hover {
-          background: linear-gradient(
-            135deg,
-            rgba(61, 220, 151, 0.2),
-            rgba(16, 185, 129, 0.15)
-          );
-          border-color: rgba(61, 220, 151, 0.4);
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(61, 220, 151, 0.2);
-        }
-
-        .action-button {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          padding: 16px 28px;
-          font-size: 15px;
-          font-weight: 600;
-          color: #000;
-          background: linear-gradient(135deg, #3ddc97 0%, #10b981 100%);
-          border: none;
-          border-radius: 14px;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          box-shadow: 0 4px 16px rgba(61, 220, 151, 0.3),
-            inset 0 1px 1px rgba(255, 255, 255, 0.3);
-          text-decoration: none;
-          width: fit-content;
-        }
-
-        .action-button:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(61, 220, 151, 0.4),
-            inset 0 1px 1px rgba(255, 255, 255, 0.4);
-          background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
-        }
-
-        .action-button:active {
-          transform: translateY(0);
-        }
-
-        @media (max-width: 768px) {
-          .glass-card {
-            padding: 24px;
-          }
-
-          .project-title {
-            font-size: 24px;
-          }
-
-          .project-description {
-            font-size: 15px;
-          }
-
-          .icon-wrapper {
-            width: 64px;
-            height: 64px;
-          }
-        }
-      `}</style>
-    </>
-  );
+                <div className="flex flex-wrap gap-3">
+                    {project.playStoreUrl && (
+                        <a
+                            href={project.playStoreUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-[0_8px_24px_-6px_rgba(99,102,241,0.5)] hover:shadow-[0_12px_28px_-4px_rgba(34,211,238,0.45)] transition-all duration-300 group/btn"
+                        >
+                            <Smartphone className="w-4 h-4" />
+                            <span>View on Play Store</span>
+                            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                        </a>
+                    )}
+                    {project.githubUrl && (
+                        <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-100 hover:bg-indigo-500/15 hover:border-indigo-400/40 transition-all duration-300 group/btn"
+                        >
+                            <Github className="w-4 h-4" />
+                            <span>View on GitHub</span>
+                            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                        </a>
+                    )}
+                </div>
+            </div>
+        </article>
+    );
 }
